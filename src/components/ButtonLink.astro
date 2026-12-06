@@ -1,0 +1,25 @@
+---
+/** A link styled as a button: `primary` for the main action of a section, `secondary` next to it. */
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"a"> & {
+  href: string;
+  variant?: "primary" | "secondary";
+};
+
+const { href, variant = "primary", class: className, ...attributes } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none [&_svg]:size-4",
+    variant === "primary"
+      ? "bg-primary text-primary-foreground hover:bg-primary/85"
+      : "border border-border bg-background/60 backdrop-blur-sm hover:bg-accent",
+    className,
+  ]}
+  {...attributes}
+>
+  <slot />
+</a>

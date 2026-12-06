@@ -1,0 +1,12 @@
+---
+import Hero from "@/components/Hero.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { site } from "@/config/site";
+---
+
+<BaseLayout
+  title={`${site.name}: open-source email delivery you can self-host`}
+  description={site.description}
+>
+  <Hero />
+</BaseLayout>
