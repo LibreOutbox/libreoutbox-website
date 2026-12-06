@@ -19,12 +19,16 @@ npm run preview   # serve dist/ on http://localhost:4321
 npm run check     # the full quality gate: format, lint, astro check, build, link and header checks
 ```
 
-Read [AGENTS.md](AGENTS.md) before you contribute: it holds the conventions, the performance and
-SEO rules, the brand and the voice.
-
 The site URL defaults to `https://libreoutbox.com`. To build for another origin, such as a preview,
 set `SITE_URL` (`SITE_URL=https://preview.example.org npm run build`). The GitHub, Discord and docs
 links are set in `src/config/site.ts`.
+
+## Contributing
+
+Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md), which
+holds the conventions, the performance and SEO rules, the brand and the voice. We follow the
+[Code of Conduct](CODE_OF_CONDUCT.md). Report security problems privately as described in
+[SECURITY.md](SECURITY.md); for help, see [SUPPORT.md](SUPPORT.md).
 
 ## Licences
 
