@@ -1,0 +1,35 @@
+# Response headers for Cloudflare Pages (https://developers.cloudflare.com/pages/configuration/headers/).
+# Every rule whose path matches applies. Keep the CSP strict: an inline script needs its SHA-256 hash in
+# script-src (`npm run check:headers` prints it), and a new external origin needs a reason in the PR.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-9pEi18JRSJ1IEx1Tl7Qwu04F6YXZJ7tLpFj7GFneV+A='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), hid=(), interest-cohort=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+# Files with a content hash in their name never change.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fixed-name assets: cache for a day, then revalidate.
+/icons/*
+  Cache-Control: public, max-age=86400, must-revalidate
+/og/*
+  Cache-Control: public, max-age=86400, must-revalidate
+/favicon.ico
+  Cache-Control: public, max-age=86400, must-revalidate
+/favicon.svg
+  Cache-Control: public, max-age=86400, must-revalidate
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+# Keep the *.pages.dev addresses (production and previews) out of search results.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
