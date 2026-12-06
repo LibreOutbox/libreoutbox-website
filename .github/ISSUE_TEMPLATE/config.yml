@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/LibreOutbox/libreoutbox-website/security/advisories/new
+    about: Please report vulnerabilities privately.
+  - name: Questions about using or self-hosting LibreOutbox
+    url: https://docs.libreoutbox.com
+    about: Start with the documentation, then ask on Discord (linked from the website).
+  - name: Problems with LibreOutbox itself
+    url: https://github.com/LibreOutbox/libreoutbox/issues
+    about: This repository is only for the website at libreoutbox.com.
