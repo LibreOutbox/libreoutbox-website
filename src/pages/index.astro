@@ -1,12 +1,32 @@
 ---
 import Hero from "@/components/Hero.astro";
+import JsonLd from "@/components/JsonLd.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { site } from "@/config/site";
+import { absoluteUrl, linkTo, site, siteUrl } from "@/config/site";
+
+const softwareApplication = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: site.name,
+  description: site.description,
+  url: `${siteUrl}/`,
+  image: absoluteUrl(site.ogImage.path),
+  applicationCategory: "BusinessApplication",
+  applicationSubCategory: "Email delivery platform",
+  operatingSystem: "Linux",
+  license: "https://www.gnu.org/licenses/agpl-3.0.html",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  ...(linkTo("github") && { codeRepository: linkTo("github") }),
+  ...(linkTo("docs") && { softwareHelp: { "@type": "CreativeWork", url: linkTo("docs") } }),
+  publisher: { "@id": `${siteUrl}/#organization` },
+};
 ---
 
 <BaseLayout
   title={`${site.name}: open-source email delivery you can self-host`}
   description={site.description}
 >
+  <JsonLd slot="head" data={softwareApplication} />
   <Hero />
 </BaseLayout>
