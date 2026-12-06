@@ -1,0 +1,36 @@
+# LibreOutbox website
+
+The website of LibreOutbox, the free and open-source email delivery platform you can self-host,
+served at <https://libreoutbox.com>. It introduces the project and leads to the
+[documentation](https://docs.libreoutbox.com), the code on [GitHub](https://github.com/LibreOutbox)
+and the community on [Discord](https://discord.gg/GAKrpYvFgD).
+
+It is a static site built with [Astro](https://astro.build) and Tailwind CSS.
+
+## Local development
+
+You need Node.js 26 (see `.nvmrc`) and npm 11.10 or later.
+
+```sh
+npm ci            # install the pinned dependencies
+npm run dev       # start the dev server on http://localhost:4321
+npm run build     # build the static site into dist/
+npm run preview   # serve dist/ on http://localhost:4321
+npm run check     # the full quality gate: format, lint, astro check, build, link and header checks
+```
+
+Read [AGENTS.md](AGENTS.md) before you contribute: it holds the conventions, the performance and
+SEO rules, the brand and the voice.
+
+The site URL defaults to `https://libreoutbox.com`. To build for another origin, such as a preview,
+set `SITE_URL` (`SITE_URL=https://preview.example.org npm run build`). The GitHub, Discord and docs
+links are set in `src/config/site.ts`.
+
+## Licences
+
+- The website, including its code and its content (text and images other than the logo), is licensed
+  under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0-only), like LibreOutbox itself.
+- The LibreOutbox name and logo are trademarks and are not covered by the licence. See
+  [TRADEMARKS.md](TRADEMARKS.md).
+- The bundled Manrope font is licensed under the SIL Open Font License 1.1
+  ([public/licenses/manrope-OFL.txt](public/licenses/manrope-OFL.txt)).
