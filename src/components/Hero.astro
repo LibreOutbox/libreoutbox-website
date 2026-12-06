@@ -1,0 +1,91 @@
+---
+/**
+ * The home page hero: the mascot, the wordmark, the pitch, the ways into the docs and the community
+ * links, on one screen. Sizes follow the viewport height (dvh), so the hero, the header and the footer
+ * fit common desktop and phone screens; on a very short screen the page scrolls instead of clipping.
+ */
+import { Image } from "astro:assets";
+
+import ButtonLink from "@/components/ButtonLink.astro";
+import Icon, { type IconName } from "@/components/Icon.astro";
+import mascot from "@/assets/brand/mascot.svg";
+import { type LinkKey, linkTo, site } from "@/config/site";
+
+const items: { key: LinkKey; label: string; icon: IconName }[] = [
+  { key: "github", label: "GitHub", icon: "github" },
+  { key: "discord", label: "Discord", icon: "discord" },
+  { key: "docs", label: "Docs", icon: "book-open" },
+];
+
+const secondary = items.flatMap((item) => {
+  const href = linkTo(item.key);
+
+  return href ? [{ ...item, href }] : [];
+});
+
+const introduction = linkTo("introduction");
+const quickstart = linkTo("quickstart");
+---
+
+<section
+  aria-labelledby="hero-title"
+  class="relative isolate flex flex-1 flex-col items-center justify-center px-4 py-6 text-center sm:py-8"
+>
+  <div aria-hidden="true" class="hero-backdrop"></div>
+
+  <Image
+    src={mascot}
+    alt=""
+    width={224}
+    height={224}
+    loading="eager"
+    fetchpriority="high"
+    class="hero-mascot h-[clamp(6rem,22dvh,14rem)] w-auto"
+  />
+
+  <h1
+    id="hero-title"
+    class="font-wordmark mt-[clamp(0.75rem,2.5dvh,1.75rem)] text-[clamp(2.5rem,min(11vw,9dvh),4.75rem)] leading-none tracking-tight"
+  >
+    {site.name}
+  </h1>
+
+  <p class="mt-[clamp(0.75rem,2.2dvh,1.25rem)] max-w-xl text-[clamp(1rem,min(2.4dvh,4.6vw),1.25rem)] text-balance text-muted-foreground">
+    {site.tagline}
+  </p>
+
+  {(introduction ?? quickstart) && (
+    <div class="mt-[clamp(1.25rem,4dvh,2.5rem)] flex flex-wrap justify-center gap-3">
+      {introduction && (
+        <ButtonLink href={introduction}>
+          Get started
+          <Icon name="arrow-right" />
+        </ButtonLink>
+      )}
+      {quickstart && (
+        <ButtonLink href={quickstart} variant="secondary">
+          <Icon name="rocket" />
+          Quickstart
+        </ButtonLink>
+      )}
+    </div>
+  )}
+
+  {secondary.length > 0 && (
+    <nav aria-label="Community and docs" class="mt-[clamp(1rem,3.5dvh,2.5rem)]">
+      <ul class="flex flex-wrap justify-center gap-1 text-sm">
+        {secondary.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-3.5"
+            >
+              <Icon name={link.icon} />
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</section>
