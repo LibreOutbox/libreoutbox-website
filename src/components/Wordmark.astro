@@ -1,0 +1,19 @@
+---
+/** The mascot and the "LibreOutbox" wordmark in Manrope Bold, as shown in the header. */
+import { Image } from "astro:assets";
+
+import mascot from "@/assets/brand/mascot.svg";
+import { site } from "@/config/site";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={["font-wordmark inline-flex items-center gap-2 tracking-tight", className]}>
+  <!-- Same size as the hero mascot, so both use one file. -->
+  <Image src={mascot} alt="" width={224} height={224} loading="eager" class="size-7 shrink-0" />
+  <span>{site.name}</span>
+</span>

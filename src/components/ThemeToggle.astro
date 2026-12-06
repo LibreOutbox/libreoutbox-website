@@ -1,0 +1,20 @@
+---
+/**
+ * Switches between the light and dark theme. The behaviour lives in the theme script
+ * (src/scripts/theme.js), which handles clicks on [data-theme-toggle] and keeps aria-pressed in sync;
+ * without JavaScript the button stays hidden (see .theme-toggle in global.css).
+ */
+import Icon from "@/components/Icon.astro";
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-pressed="false"
+  aria-label="Dark theme"
+  title="Toggle dark theme"
+  class="theme-toggle size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+>
+  <Icon name="moon" class="icon-moon size-4.5" />
+  <Icon name="sun" class="icon-sun size-4.5" />
+</button>

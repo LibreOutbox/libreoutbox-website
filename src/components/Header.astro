@@ -1,0 +1,63 @@
+---
+/** The site header: the wordmark, the main links and the theme toggle. */
+import Icon, { type IconName } from "@/components/Icon.astro";
+import ThemeToggle from "@/components/ThemeToggle.astro";
+import Wordmark from "@/components/Wordmark.astro";
+import { type LinkKey, linkTo, site } from "@/config/site";
+
+const items: { key: LinkKey; label: string; icon: IconName; iconOnlyOnMobile: boolean }[] = [
+  { key: "docs", label: "Docs", icon: "book-open", iconOnlyOnMobile: false },
+  { key: "github", label: "GitHub", icon: "github", iconOnlyOnMobile: true },
+  { key: "discord", label: "Discord", icon: "discord", iconOnlyOnMobile: true },
+];
+
+const links = items.flatMap((item) => {
+  const href = linkTo(item.key);
+
+  return href ? [{ ...item, href }] : [];
+});
+
+const focusRing = "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+---
+
+<header class="relative z-10">
+  <div class="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <a
+      href="/"
+      class:list={[
+        "-mx-1.5 inline-flex h-9 items-center rounded-md px-1.5 text-[1.05rem]",
+        focusRing,
+      ]}
+      aria-label={`${site.name} home`}
+    >
+      <Wordmark />
+    </a>
+
+    <div class="flex items-center gap-1">
+      <nav aria-label="Main">
+        <ul class="flex items-center gap-0.5 text-sm">
+          {links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                class:list={[
+                  "inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground [&_svg]:size-4",
+                  focusRing,
+                ]}
+              >
+                <Icon
+                  name={link.icon}
+                  class:list={link.iconOnlyOnMobile ? "" : "hidden sm:block"}
+                />
+                <span class:list={[link.iconOnlyOnMobile && "sr-only sm:not-sr-only"]}>
+                  {link.label}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
