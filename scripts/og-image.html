@@ -1,0 +1,94 @@
+<!doctype html>
+<!--
+  The source of public/og/libreoutbox.png, the default Open Graph image (1200×630). To regenerate it,
+  open this file in a headless browser with a 1200×630 viewport and save a screenshot, for example:
+  npx playwright screenshot --viewport-size=1200,630 scripts/og-image.html public/og/libreoutbox.png
+  then shrink it with an indexed palette (sharp, `palette: true`). It uses the brand's own assets: the mascot, Manrope Bold and the light theme's tokens.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LibreOutbox Open Graph image</title>
+    <style>
+      @font-face {
+        font-family: "Manrope";
+        font-weight: 700;
+        src: url("../src/fonts/manrope/manrope-latin-700.woff2") format("woff2");
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 56px;
+        background: #f5f5f5;
+        color: hsl(0 0% 3.9%);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(circle at 30% 50%, hsl(226 70% 50% / 0.2), transparent 480px),
+          linear-gradient(to right, hsl(0 0% 80% / 0.45) 1px, transparent 1px) 0 0 / 48px 48px,
+          linear-gradient(to bottom, hsl(0 0% 80% / 0.45) 1px, transparent 1px) 0 0 / 48px 48px;
+        mask-image: radial-gradient(ellipse 75% 80% at 45% 50%, black 35%, transparent 100%);
+      }
+
+      img {
+        width: 300px;
+        height: 300px;
+        filter: drop-shadow(0 24px 28px hsl(226 70% 50% / 0.25));
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Manrope", sans-serif;
+        font-size: 104px;
+        line-height: 1;
+        letter-spacing: -0.03em;
+      }
+
+      p {
+        max-width: 620px;
+        margin: 28px 0 0;
+        color: hsl(0 0% 36%);
+        font-size: 32px;
+        line-height: 1.35;
+      }
+
+      .url {
+        margin-top: 36px;
+        color: hsl(226 70% 50%);
+        font-size: 26px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <img src="../src/assets/brand/mascot.svg" alt="" />
+    <div>
+      <h1>LibreOutbox</h1>
+      <p>A fully-featured, free and open-source email delivery platform that you can self-host.</p>
+      <p class="url">libreoutbox.com</p>
+    </div>
+  </body>
+</html>
