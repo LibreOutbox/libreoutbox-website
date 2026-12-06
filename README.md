@@ -1,5 +1,12 @@
 # LibreOutbox website
 
+[![CI](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/LibreOutbox/libreoutbox-website/badge)](https://scorecard.dev/viewer/?uri=github.com/LibreOutbox/libreoutbox-website)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![Built with Astro](https://img.shields.io/badge/built%20with-Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
+[![Discord](https://img.shields.io/badge/chat-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/GAKrpYvFgD)
+
 The website of LibreOutbox, the free and open-source email delivery platform you can self-host,
 served at <https://libreoutbox.com>. It introduces the project and leads to the
 [documentation](https://docs.libreoutbox.com), the code on [GitHub](https://github.com/LibreOutbox)
