@@ -1,0 +1,75 @@
+---
+/**
+ * The page metadata in <head>: title, description, canonical URL, robots, Open Graph and Twitter tags,
+ * and the site-wide structured data (Organization and WebSite). Pages set it through BaseLayout.
+ */
+import JsonLd from "@/components/JsonLd.astro";
+import { absoluteUrl, linkTo, site, siteUrl } from "@/config/site";
+
+export interface SeoProps {
+  /** The page title; " | LibreOutbox" is appended unless it already contains the name. */
+  title: string;
+  description: string;
+  /** An image in public/ (1200×630), defaulting to the site's Open Graph image. */
+  image?: { path: string; alt: string };
+  /** `article` for blog posts and changelog entries. */
+  type?: "website" | "article";
+  /** Keep the page out of search results and the sitemap (the 404 page). */
+  noindex?: boolean;
+}
+
+type Props = SeoProps;
+
+const { title, description, image = site.ogImage, type = "website", noindex = false } = Astro.props;
+
+const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
+const canonical = absoluteUrl(Astro.url.pathname);
+const imageUrl = absoluteUrl(image.path);
+const sameAs = [linkTo("github"), linkTo("discord")].filter((url) => url !== undefined);
+
+const organization = {
+  "@type": "Organization",
+  "@id": `${siteUrl}/#organization`,
+  name: site.name,
+  url: `${siteUrl}/`,
+  logo: absoluteUrl("/icons/icon-512.png"),
+  ...(sameAs.length > 0 && { sameAs }),
+};
+
+const website = {
+  "@type": "WebSite",
+  "@id": `${siteUrl}/#website`,
+  name: site.name,
+  url: `${siteUrl}/`,
+  description: site.description,
+  inLanguage: site.locale,
+  publisher: { "@id": organization["@id"] },
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{
+  /* A page that is not indexed has no canonical URL (the 404 page is served at any path). */
+  noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />
+}
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={site.ogLocale} />
+{!noindex && <meta property="og:url" content={canonical} />}
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={imageUrl} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={image.alt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />
+<meta name="twitter:image:alt" content={image.alt} />
+
+<JsonLd data={{ "@context": "https://schema.org", "@graph": [organization, website] }} />

@@ -1,0 +1,60 @@
+---
+/**
+ * The HTML document of every page: metadata, the theme script, the header, the page content and the
+ * footer. Pages pass a unique title and description; extra <head> content goes in the "head" slot.
+ */
+import manropeUrl from "@/fonts/manrope/manrope-latin-700.woff2?url";
+import themeScriptSource from "@/scripts/theme.js?raw";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import Seo, { type SeoProps } from "@/components/Seo.astro";
+import "@/styles/global.css";
+
+type Props = SeoProps;
+
+/**
+ * The theme script without its comments and indentation. The CSP in public/_headers lists the hash
+ * of exactly this text; `npm run check:headers` verifies it.
+ */
+const themeScript = themeScriptSource
+  .split("\n")
+  .map((line) => line.trim())
+  .filter((line) => line !== "" && !/^(\/\/|\/\*\*|\*)/.test(line))
+  .join("\n");
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0c0f" />
+    <script is:inline set:html={themeScript} />
+    <Seo {...Astro.props} />
+
+    <link rel="preload" href={manropeUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
+    <a
+      href="#content"
+      class="sr-only z-50 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="content" class="flex flex-1 flex-col">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

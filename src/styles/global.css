@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens, shared with the docs (libreoutbox-docs/src/app/global.css): neutral surfaces and one
+ * restrained accent, the indigo of the mascot. Light is the default; dark applies when the system
+ * prefers it and no theme was chosen, or when the theme script sets data-theme="dark". Use the tokens
+ * through Tailwind (bg-background, text-muted-foreground, ...), never raw colours or `dark:`.
+ */
+:root {
+  color-scheme: light;
+  --background: #f5f5f5;
+  --foreground: hsl(0 0% 3.9%);
+  --muted-foreground: hsl(0 0% 36%);
+  --card: hsl(0 0% 94.7%);
+  --border: hsl(0 0% 80% / 50%);
+  --accent: hsl(0 0% 82% / 50%);
+  --primary: hsl(226 70% 50%);
+  --primary-foreground: hsl(0 0% 100%);
+  --ring: hsl(226 70% 55%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: #0b0c0f;
+    --foreground: hsl(0 0% 92%);
+    --muted-foreground: hsl(0 0% 66%);
+    --card: hsl(225 12% 8%);
+    --border: hsl(0 0% 40% / 20%);
+    --accent: hsl(0 0% 40.9% / 30%);
+    --primary: hsl(226 90% 74%);
+    --primary-foreground: hsl(226 40% 10%);
+    --ring: hsl(226 80% 70%);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b0c0f;
+  --foreground: hsl(0 0% 92%);
+  --muted-foreground: hsl(0 0% 66%);
+  --card: hsl(225 12% 8%);
+  --border: hsl(0 0% 40% / 20%);
+  --accent: hsl(0 0% 40.9% / 30%);
+  --primary: hsl(226 90% 74%);
+  --primary-foreground: hsl(226 40% 10%);
+  --ring: hsl(226 80% 70%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-wordmark: "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Manrope Bold, the typeface of the wordmark (latin subset, SIL OFL 1.1). Never used for body text. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/manrope/manrope-latin-700.woff2") format("woff2");
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--primary) 30%, transparent);
+  }
+}
+
+/*
+ * The theme toggle (src/components/ThemeToggle.astro) only works with JavaScript, so it stays hidden
+ * until the theme script has set data-theme. It shows the theme you would switch to.
+ */
+.theme-toggle {
+  display: none;
+}
+
+:root[data-theme] .theme-toggle {
+  display: inline-flex;
+}
+
+:root[data-theme="dark"] .theme-toggle .icon-moon,
+:root[data-theme="light"] .theme-toggle .icon-sun {
+  display: none;
+}
+
+/*
+ * The hero (src/components/Hero.astro): a faint grid that fades out from the centre and a soft glow
+ * of the primary colour behind the mascot. Both use tokens, so they follow the theme.
+ */
+.hero-backdrop {
+  position: absolute;
+  /* Extend under the transparent header, so the grid has no edge below it. */
+  inset: -3.5rem 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      color-mix(in oklab, var(--primary) 22%, transparent),
+      transparent min(36rem, 70vw)
+    ),
+    linear-gradient(
+        to right,
+        color-mix(in oklab, var(--border) 70%, transparent) 1px,
+        transparent 1px
+      )
+      50% 0 / 3rem 3rem,
+    linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--border) 70%, transparent) 1px,
+        transparent 1px
+      )
+      50% 0 / 3rem 3rem;
+  mask-image: radial-gradient(ellipse 70% 65% at 50% 42%, black 30%, transparent 100%);
+}
+
+.hero-mascot {
+  filter: drop-shadow(0 1.25rem 1.5rem color-mix(in oklab, var(--primary) 25%, transparent));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-mascot {
+    animation: hero-float 6s ease-in-out infinite;
+  }
+}
+
+@keyframes hero-float {
+  50% {
+    transform: translateY(-0.5rem) rotate(-1.5deg);
+  }
+}

@@ -1,0 +1,15 @@
+---
+/**
+ * Schema.org structured data. The data comes from src/config/site.ts, never from user input, and "<"
+ * is escaped so the JSON can never close the script tag. A JSON-LD block is not executed, so the CSP
+ * does not need its hash.
+ */
+interface Props {
+  data: Record<string, unknown>;
+}
+
+const { data } = Astro.props;
+const json = JSON.stringify(data).replace(/</g, "\\u003c");
+---
+
+<script type="application/ld+json" is:inline set:html={json} />
