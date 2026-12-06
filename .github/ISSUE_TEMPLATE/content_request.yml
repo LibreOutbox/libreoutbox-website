@@ -1,0 +1,16 @@
+name: Content or page suggestion
+description: Suggest new content, a new page or an improvement to the website.
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing or unclear?
+      description: What were you looking for on the website, and what made it hard to find or understand?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What should the website say or show? Detailed product documentation belongs in the docs.

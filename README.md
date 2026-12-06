@@ -1,5 +1,13 @@
 # LibreOutbox website
 
+[![CI](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/ci.yml)
+[![Deploy](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/deploy.yml)
+[![CodeQL](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/LibreOutbox/libreoutbox-website/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/LibreOutbox/libreoutbox-website/badge)](https://scorecard.dev/viewer/?uri=github.com/LibreOutbox/libreoutbox-website)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![Built with Astro](https://img.shields.io/badge/built%20with-Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
+[![Discord](https://img.shields.io/badge/chat-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/GAKrpYvFgD)
+
 The website of LibreOutbox, the free and open-source email delivery platform you can self-host,
 served at <https://libreoutbox.com>. It introduces the project and leads to the
 [documentation](https://docs.libreoutbox.com), the code on [GitHub](https://github.com/LibreOutbox)
@@ -32,14 +40,18 @@ holds the conventions, the performance and SEO rules, the brand and the voice. W
 
 ## Deployment
 
-The site is deployed as static files on Cloudflare Pages:
+Every push to `main` is deployed to <https://libreoutbox.com> by the
+[Deploy workflow](.github/workflows/deploy.yml): it runs `npm run check` on the pushed commit, then
+uploads `dist/` to Cloudflare Pages with Wrangler (Direct Upload). Cloudflare never builds the site
+and has no access to this repository. The website is not versioned and has no releases.
 
-| Setting                | Value                                       |
-| ---------------------- | ------------------------------------------- |
-| Build command          | `npm run build`                             |
-| Build output directory | `dist`                                      |
-| Node.js version        | `26.13.1` (`NODE_VERSION` or `.nvmrc`)      |
-| Custom domains         | `libreoutbox.com` and `www.libreoutbox.com` |
+| Setting                  | Value                                                               |
+| ------------------------ | ------------------------------------------------------------------- |
+| Cloudflare Pages project | `libreoutbox` (Direct Upload), production branch `main`             |
+| Custom domains           | `libreoutbox.com` and `www.libreoutbox.com`                         |
+| GitHub environment       | `production`, deployments from `main` only                          |
+| `CLOUDFLARE_API_TOKEN`   | environment secret; an API token with only "Cloudflare Pages: Edit" |
+| `CLOUDFLARE_ACCOUNT_ID`  | environment secret (masked in the logs)                             |
 
 - `public/_headers` sets the security headers (CSP, HSTS and others) and the cache rules, and keeps
   the `*.pages.dev` addresses out of search engines. `404.html` is served for unknown paths.

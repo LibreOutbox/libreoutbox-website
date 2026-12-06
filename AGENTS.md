@@ -214,6 +214,17 @@ component or page.
 Before merging a visible change, also check the pages at 1440×900, 1280×720, 390×844 and 375×667 in both themes,
 and run Lighthouse against `npm run preview`.
 
+## Deployment and versioning
+
+- Every push to `main` is deployed to production by `.github/workflows/deploy.yml`: it runs
+  `npm run check`, then uploads `dist/` to Cloudflare Pages with Wrangler (Direct Upload). Cloudflare
+  does not build the site. There are no preview deployments.
+- The website is not versioned: no releases, tags or changelog, and `package.json` keeps
+  `"version": "0.0.0"`. A merged pull request is the unit of change.
+- Workflows follow the same rules as the other LibreOutbox repositories: actions pinned to full
+  commit SHAs, `permissions: {}` at the top and the least each job needs, no persisted checkout
+  credentials, `step-security/harden-runner` first in every job, and secrets only in the deploy job.
+
 ## Licences
 
 - The website, including its code and its content (copy and images other than the logo), is
@@ -226,5 +237,6 @@ and run Lighthouse against `npm run preview`.
 ## Git commits
 
 - Use Conventional Commits (`feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `build:`, `chore:`,
-  `ci:`), one logical change per commit, and commit only when `npm run check` passes.
+  `ci:`), one logical change per commit, and commit only when `npm run check` passes. Pull requests
+  are squash-merged, so their titles follow the same convention.
 - Do not add `Co-Authored-By` trailers or any other co-author or AI attribution lines.
