@@ -219,6 +219,8 @@ and run Lighthouse against `npm run preview`.
 - Every push to `main` is deployed to production by `.github/workflows/deploy.yml`: it runs
   `npm run check`, then uploads `dist/` to Cloudflare Pages with Wrangler (Direct Upload). Cloudflare
   does not build the site. There are no preview deployments.
+- The jobs in `deploy.yml` run with `egress-policy: block`. Add a host to `allowed-endpoints` only
+  after the harden-runner report shows which step needs it and why.
 - The website is not versioned: no releases, tags or changelog, and `package.json` keeps
   `"version": "0.0.0"`. A merged pull request is the unit of change.
 - Workflows follow the same rules as the other LibreOutbox repositories: actions pinned to full
