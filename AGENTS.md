@@ -26,6 +26,7 @@ npm run preview         # serve dist/ on http://localhost:4321
 npm run check           # the full quality gate (see below)
 npm run format          # Prettier write
 npm run lint:fix        # ESLint autofix
+npm run deploy          # maintainers: build origin/main and deploy it (see Deployment)
 ```
 
 Never use port 3000 (the docs dev server uses it). Stop dev and preview servers when you are done.
@@ -216,11 +217,12 @@ and run Lighthouse against `npm run preview`.
 
 ## Deployment and versioning
 
-- A maintainer deploys by hand, when a change should go live, with `scripts/deploy.sh`: it builds
-  the commit at `origin/main` (never the working tree) in the pinned Node.js container, runs
-  `npm run check`, and uploads `dist/` to Cloudflare Pages with a pinned Wrangler after a browser
-  sign-in that is revoked at the end. Cloudflare does not build the site, CI holds no deployment
-  credentials, and there are no preview deployments.
+- A maintainer deploys by hand, when a change should go live, with `npm run deploy`
+  (`scripts/deploy.sh`, which needs git and Docker): it builds the commit at `origin/main` (never the
+  working tree) in the pinned Node.js container, runs `npm run check`, and uploads `dist/` to
+  Cloudflare Pages with a pinned Wrangler after a browser sign-in that is revoked at the end.
+  Cloudflare does not build the site, CI holds no deployment credentials, and there are no preview
+  deployments.
 - The website is not versioned: no releases, tags or changelog, and `package.json` keeps
   `"version": "0.0.0"`. A merged pull request is the unit of change.
 - Workflows follow the same rules as the other LibreOutbox repositories: actions pinned to full
