@@ -35,7 +35,7 @@ the only supported version.
 
 Reports about script injection or anything that bypasses the Content Security Policy, missing or
 weak security headers, links or content that could be tampered with, the build and deployment
-pipeline (GitHub Actions, dependencies, Cloudflare Pages), and anything that would let someone serve
+pipeline (GitHub Actions, dependencies, the deploy script, Cloudflare Pages), and anything that would let someone serve
 content under `libreoutbox.com` are especially welcome.
 
 Out of scope: findings that only apply to the `*.pages.dev` addresses without affecting
