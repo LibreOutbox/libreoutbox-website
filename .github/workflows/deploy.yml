@@ -8,8 +8,10 @@
 #    scoped to "Cloudflare Pages: Edit" on one account; the account ID is a secret too, so the logs mask
 #    it. The action installs Wrangler without running install scripts.
 # 3. Both jobs block outbound network traffic except to the hosts they need, so a compromised dependency
-#    cannot send anything elsewhere. If a run fails on a blocked host, check the harden-runner report
-#    linked from the run before adding the host.
+#    cannot send anything elsewhere. Harden-runner adds the runner's own artifact storage host
+#    (productionresultssa*.blob.core.windows.net) by itself, so no wildcard for Azure storage is needed.
+#    If a run fails on a blocked host, check the harden-runner report linked from the run before adding
+#    the host.
 name: Deploy
 
 on:
@@ -51,7 +53,6 @@ jobs:
             registry.npmjs.org:443
             tuf-repo-cdn.sigstore.dev:443
             results-receiver.actions.githubusercontent.com:443
-            *.blob.core.windows.net:443
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -89,7 +90,6 @@ jobs:
           allowed-endpoints: >
             api.github.com:443
             results-receiver.actions.githubusercontent.com:443
-            *.blob.core.windows.net:443
             registry.npmjs.org:443
             api.cloudflare.com:443
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
