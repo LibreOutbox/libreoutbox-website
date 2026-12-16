@@ -5,6 +5,7 @@
  */
 import manropeUrl from "@/fonts/manrope/manrope-latin-700.woff2?url";
 import themeScriptSource from "@/scripts/theme.js?raw";
+import Analytics from "@/components/Analytics.astro";
 import Footer from "@/components/Footer.astro";
 import Header from "@/components/Header.astro";
 import Seo, { type SeoProps } from "@/components/Seo.astro";
@@ -42,6 +43,7 @@ const themeScript = themeScriptSource
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <meta name="generator" content={Astro.generator} />
+    <Analytics />
     <slot name="head" />
   </head>
   <body class="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">

@@ -37,6 +37,7 @@ Never use port 3000 (the docs dev server uses it). Stop dev and preview servers 
 astro.config.mjs              Site URL, static output, integrations (MDX, sitemap), Tailwind's Vite plugin
 src/config/site.ts            Name, description, tagline, site URL, docs URL, community links: the one
                               place for every URL and string reused across pages
+src/config/analytics.mjs      Optional Umami analytics, read from the build environment (see Analytics)
 src/content.config.ts         Content collections (blog, changelog); empty until the first entry
 src/content/                  Collection entries as Markdown or MDX, one folder per collection
 src/layouts/BaseLayout.astro  The HTML document: <head> metadata, theme script, header, main, footer
@@ -63,10 +64,11 @@ scripts/                      Post-build checks (links, headers) and the Open Gr
 - **Content collections.** Blog posts and changelog entries go in `src/content/<collection>/` and are
   validated by the schemas in `src/content.config.ts` (title, description, date, draft). Add the
   listing and detail routes with the first entry, not before.
-- **Islands only when needed.** The site ships zero JavaScript by default. The only script is the
-  theme script (see "Light and dark mode"). An interactive island (`client:*`) needs a reason in the
-  pull request and must not load on pages that do not use it. Prefer HTML and CSS (`<details>`,
-  `:target`, `@media`) to JavaScript.
+- **Islands only when needed.** The site ships zero JavaScript by default. The only scripts are the
+  theme script (see "Light and dark mode") and, when it is configured, the analytics tracker (see
+  "Analytics"). An interactive island (`client:*`) needs a reason in the pull request and must not
+  load on pages that do not use it. Prefer HTML and CSS (`<details>`, `:target`, `@media`) to
+  JavaScript.
 - **Styles.** Tailwind CSS 4 through `@tailwindcss/vite`. Use the design tokens (`bg-background`,
   `text-muted-foreground`, `border-border`, `text-primary`) and never raw colours. Component-specific
   CSS that Tailwind cannot express goes in `global.css` with a comment naming the component.
@@ -76,9 +78,11 @@ scripts/                      Post-build checks (links, headers) and the Open Gr
 
 ## Performance budgets
 
-- **Zero JavaScript by default.** Apart from the hashed theme script (about 1 kB), a page ships no
-  JavaScript. `npm run check` fails on any other inline script, and a new external script needs a
-  reason in the pull request.
+- **Zero JavaScript by default.** Apart from the hashed theme script (about 1 kB), the Cloudflare
+  Web Analytics beacon that Cloudflare Pages injects in production (see "Vendor neutrality and
+  privacy") and, when analytics is configured, the deferred Umami tracker that the analytics server
+  serves (about 10 kB, 4 kB compressed), a page ships no JavaScript. `npm run check` fails on any other inline script,
+  and a new external script needs a reason in the pull request.
 - **Images** go through `astro:assets` (`<Image>`/`<Picture>`) from `src/assets/`, with explicit
   `width` and `height` so nothing shifts. Only files that must keep a fixed URL (favicons, manifest
   icons, the Open Graph image) live in `public/`.
@@ -163,12 +167,15 @@ The site speaks like the docs: a person explaining LibreOutbox to a colleague.
 ## Security
 
 - Security headers are set in `public/_headers` for Cloudflare Pages: a strict
-  `Content-Security-Policy` (`default-src 'none'`, `script-src` only `'self'` and the hashes of the
-  inline scripts, `style-src 'self'`, `img-src 'self' data:`, `font-src 'self'`,
-  `frame-ancestors 'none'`, `base-uri 'none'`, `form-action 'none'`), `Strict-Transport-Security`,
-  `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
-  `Permissions-Policy` denying every feature, `X-Frame-Options: DENY` and
-  `Cross-Origin-Opener-Policy: same-origin`.
+  `Content-Security-Policy` (`default-src 'none'`, `script-src` only `'self'`, the hashes of the
+  inline scripts and `https://static.cloudflareinsights.com`, `style-src 'self'`,
+  `img-src 'self' data:`, `font-src 'self'`, `connect-src` only `'self'` and
+  `https://cloudflareinsights.com`, `frame-ancestors 'none'`, `base-uri 'none'`,
+  `form-action 'none'`; the build adds the analytics origin to `script-src` and `connect-src` when
+  it is configured),
+  `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` denying every feature,
+  `X-Frame-Options: DENY` and `Cross-Origin-Opener-Policy: same-origin`.
 - No inline scripts unless their hash is in the CSP, no inline styles or `style` attributes, no
   `set:html` with anything but trusted, escaped data. `npm run check:headers` verifies the built HTML
   against the CSP.
@@ -176,10 +183,33 @@ The site speaks like the docs: a person explaining LibreOutbox to a colleague.
 - A new external origin (script, style, image, font, form target) must be justified in the pull
   request and added to the CSP explicitly.
 
+## Analytics
+
+- The site can count page views with [Umami](https://umami.is), self-hosted by the project. It is
+  off unless both `UMAMI_URL` (the base URL of the Umami proxy) and `UMAMI_WEBSITE_ID` are set
+  when the site is built (`src/config/analytics.mjs`), so forks and local builds send nothing.
+  Setting one without the other fails the build. Production values go in `.env.production`, which
+  git ignores and `npm run deploy` copies into the build. Never commit their values.
+- The Umami proxy serves the tracker at `UMAMI_URL`, and the tracker posts page views to
+  `<UMAMI_URL>/api/send`. It sets no cookies, sends only from the site's own host name and keeps
+  URL fragments. It also reports each page's Core Web Vitals (LCP, INP, CLS, FCP, TTFB) and time
+  on page.
+- The build adds the origin of `UMAMI_URL` to `script-src` and `connect-src` in
+  `dist/_headers`; `public/_headers` stays without it. `npm run check:headers` verifies it.
+- The analytics origin must expose only what the tracker needs: the script (`GET`) and the
+  collection endpoint (`POST` and CORS preflight from the site's origins), with a small body size
+  and per-client rate limits. Do not point `UMAMI_URL` at a server that exposes the rest of
+  Umami.
+- No custom events, user identification or session replays without a documented decision.
+
 ## Vendor neutrality and privacy
 
 - No cookies, third-party trackers, analytics, tag managers, chat widgets, embeds, cookie banners or
-  CDNs without an explicit, documented decision.
+  CDNs without an explicit, documented decision. The decisions so far are the optional,
+  self-hosted Umami analytics (see "Analytics") and Cloudflare Web Analytics, which Cloudflare Pages
+  injects into the production site: the CSP allows its beacon script
+  (`https://static.cloudflareinsights.com`) and its collection endpoint
+  (`https://cloudflareinsights.com`).
 - Do not recommend hosting, cloud or email vendors in copy. Describe requirements generically, as the
   docs do. Cloudflare Pages is how this site is hosted, not something the site recommends.
 

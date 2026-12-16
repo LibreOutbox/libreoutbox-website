@@ -30,6 +30,12 @@ The site URL defaults to `https://libreoutbox.com`. To build for another origin,
 set `SITE_URL` (`SITE_URL=https://preview.example.org npm run build`). The GitHub, Discord and docs
 links are set in `src/config/site.ts`.
 
+Analytics is off by default. To build with [Umami](https://umami.is) page-view analytics, set both
+`UMAMI_URL` (the base URL of the Umami proxy, which serves the tracker script and receives page
+views at `<UMAMI_URL>/api/send`) and `UMAMI_WEBSITE_ID`, in the environment or in
+`.env.production` (see `.env.example`; git ignores `.env*` files), which `npm run build` reads and
+`npm run deploy` copies into the build. See "Analytics" in [AGENTS.md](AGENTS.md).
+
 ## Contributing
 
 Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md), which

@@ -1,7 +1,8 @@
 // Checks the static build in dist/ against public/_headers: the files every deploy needs exist, and
 // every inline <script> of every page is allowed by the Content-Security-Policy (its SHA-256 hash is
 // listed in script-src). JSON-LD blocks are data, not scripts, so they need no hash. Also fails on
-// inline styles, which the CSP (`style-src 'self'`) blocks. Run it after `npm run build`.
+// inline styles, which the CSP (`style-src 'self'`) blocks, and on an analytics script whose origin
+// script-src or connect-src does not allow. Run it after `npm run build`.
 import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
@@ -59,6 +60,10 @@ const headers = await readFile(join(DIST, "_headers"), "utf8");
 const csp = headers.match(/Content-Security-Policy:\s*(.+)/)?.[1] ?? "";
 const scriptSrc = csp.match(/script-src([^;]*)/)?.[1] ?? "";
 const allowed = new Set(scriptSrc.match(/'sha256-[A-Za-z0-9+/=]+'/g) ?? []);
+const sources = (directive) =>
+  (csp.match(new RegExp(`${directive}([^;]*)`))?.[1] ?? "").trim().split(/\s+/);
+const scriptSources = sources("script-src");
+const connectSources = sources("connect-src");
 const used = new Set();
 
 if (csp === "") {
@@ -75,6 +80,19 @@ for (const file of pages) {
   for (const match of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
     const attributes = match[1] ?? "";
     const body = match[2] ?? "";
+
+    // The analytics script loads from another origin and posts to data-host-url
+    // (src/config/analytics.mjs).
+    const src = attributes.match(/\ssrc="(https?:[^"]+)"/)?.[1];
+    const hostUrl = attributes.match(/\sdata-host-url="([^"]+)"/)?.[1];
+
+    if (src !== undefined && !scriptSources.includes(new URL(src).origin)) {
+      problems.push(`${page}: script-src does not allow ${new URL(src).origin}`);
+    }
+
+    if (hostUrl !== undefined && !connectSources.includes(new URL(hostUrl).origin)) {
+      problems.push(`${page}: connect-src does not allow ${new URL(hostUrl).origin}`);
+    }
 
     if (/\bsrc=/.test(attributes) || /type="application\/ld\+json"/.test(attributes)) {
       continue;

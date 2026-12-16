@@ -3,7 +3,7 @@
 # script-src (`npm run check:headers` prints it), and a new external origin needs a reason in the PR.
 
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-9pEi18JRSJ1IEx1Tl7Qwu04F6YXZJ7tLpFj7GFneV+A='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-9pEi18JRSJ1IEx1Tl7Qwu04F6YXZJ7tLpFj7GFneV+A=' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
