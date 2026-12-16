@@ -12,6 +12,7 @@
 #    machine. Set CLOUDFLARE_ACCOUNT_ID to skip Wrangler's account selection.
 #
 # Requirements: git and Docker. Usage: scripts/deploy.sh
+# Settings for the production build, such as analytics, go in .env.production (gitignored).
 set -euo pipefail
 
 readonly NODE_IMAGE="node:26.14.0-alpine3.25@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb"
@@ -33,6 +34,14 @@ trap 'rm -rf "$workdir"' EXIT
 
 echo "Exporting ${commit:0:7} (${subject})..."
 git archive "$commit" | tar -x -C "$workdir"
+
+# Production settings that are not committed, such as analytics (see "Analytics" in AGENTS.md), live in
+# the repository's .env.production, which git ignores and so is not in the export. Copy it in; the
+# build reads it as usual.
+if [ -f "$repo_root/.env.production" ]; then
+  cp "$repo_root/.env.production" "$workdir/.env.production"
+  echo "Using .env.production"
+fi
 
 echo "Installing, verifying and checking in ${NODE_IMAGE%@*}..."
 docker run --rm --memory=2g \
