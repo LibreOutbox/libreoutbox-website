@@ -4,7 +4,8 @@
 # Only the commit at origin/main is deployed, never the working tree:
 # 1. Export that commit with `git archive` into a temporary directory.
 # 2. In the pinned Node.js container, install the dependencies from the lockfile without install
-#    scripts, verify their registry signatures, and run the full quality gate (`npm run check`).
+#    scripts, verify their registry signatures, run the full quality gate (`npm run check`), and write
+#    dist/versions.json with the latest release of each component (scripts/fetch-versions.mjs).
 # 3. Confirm the commit to deploy.
 # 4. In a second container, which mounts dist/ read-only, install a pinned Wrangler without install
 #    scripts, sign in to Cloudflare in the browser (OAuth device flow, limited to the scopes the upload
@@ -49,7 +50,7 @@ docker run --rm --memory=2g \
   -v "$workdir":/app -w /app \
   -v "$NPM_CACHE_VOLUME":/root/.npm \
   "$NODE_IMAGE" \
-  sh -c 'npm ci --ignore-scripts && npm audit signatures && npm run check'
+  sh -c 'npm ci --ignore-scripts && npm audit signatures && npm run check && npm run fetch:versions'
 
 read -rp "Deploy ${commit:0:7} (${subject}) to the '${PAGES_PROJECT}' project? [y/N] " answer
 if [ "$answer" != "y" ]; then

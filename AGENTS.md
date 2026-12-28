@@ -38,6 +38,8 @@ astro.config.mjs              Site URL, static output, integrations (MDX, sitema
 src/config/site.ts            Name, description, tagline, site URL, docs URL, community links: the one
                               place for every URL and string reused across pages
 src/config/analytics.mjs      Optional Umami analytics, read from the build environment (see Analytics)
+src/config/minimum-secure-versions.json  Oldest version of each component without a known security
+                              issue (see Release versions)
 src/content.config.ts         Content collections (blog, changelog); empty until the first entry
 src/content/                  Collection entries as Markdown or MDX, one folder per collection
 src/layouts/BaseLayout.astro  The HTML document: <head> metadata, theme script, header, main, footer
@@ -49,7 +51,8 @@ src/scripts/theme.js          The theme script, inlined in <head> and hashed in 
 src/assets/                   Images processed by astro:assets (the mascot)
 src/fonts/                    Self-hosted, subset WOFF2 fonts
 public/                       Copied as-is: _headers, favicons, web manifest, Open Graph image, licences
-scripts/                      Post-build checks (links, headers) and the Open Graph image source
+scripts/                      Post-build checks (links, headers), versions.json, deployment and the
+                              Open Graph image source
 ```
 
 ## Astro conventions
@@ -249,8 +252,9 @@ and run Lighthouse against `npm run preview`.
 
 - A maintainer deploys by hand, when a change should go live, with `npm run deploy`
   (`scripts/deploy.sh`, which needs git and Docker): it builds the commit at `origin/main` (never the
-  working tree) in the pinned Node.js container, runs `npm run check`, and uploads `dist/` to
-  Cloudflare Pages with a pinned Wrangler after a browser sign-in that is revoked at the end.
+  working tree) in the pinned Node.js container, runs `npm run check`, writes `versions.json` (see
+  "Release versions"), and uploads `dist/` to Cloudflare Pages with a pinned Wrangler after a browser
+  sign-in that is revoked at the end.
   Cloudflare does not build the site, CI holds no deployment credentials, and there are no preview
   deployments.
 - The website is not versioned: no releases, tags or changelog, and `package.json` keeps
@@ -258,6 +262,18 @@ and run Lighthouse against `npm run preview`.
 - Workflows follow the same rules as the other LibreOutbox repositories: actions pinned to full
   commit SHAs, `permissions: {}` at the top and the least each job needs, no persisted checkout
   credentials, `step-security/harden-runner` first in every job, and no secrets.
+
+## Release versions
+
+- `https://libreoutbox.com/versions.json` lists the latest release of the server, the dashboard and the
+  renderer. Self-hosted servers read it to announce updates, so its shape is a public contract: add
+  fields, never rename or remove them.
+- `npm run deploy` generates it with `npm run fetch:versions` (`scripts/fetch-versions.mjs`) from the
+  latest published GitHub releases and prints the versions before it asks to deploy. It is never
+  committed, and other builds do not have it. When GitHub cannot be read, the deploy stops.
+- A release is announced by the next deploy: deploy the website after releasing a component.
+- After a security release, set the component's version in `src/config/minimum-secure-versions.json`
+  before deploying. Installations older than it are asked to update even for a patch release.
 
 ## Licences
 
