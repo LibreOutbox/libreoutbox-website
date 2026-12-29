@@ -1,28 +1,20 @@
 ---
 /**
- * The home page hero: the mascot, the wordmark, the pitch, the ways into the docs and the community
- * links, on one screen. Sizes follow the viewport height (dvh), so the hero, the header and the footer
- * fit common desktop and phone screens; on a very short screen the page scrolls instead of clipping.
+ * The home page hero: the mascot, the wordmark, the pitch, the ways into the docs and the
+ * invitation to star the project, on one screen. Sizes follow the viewport height (dvh), so the
+ * hero, the header and the footer fit common desktop and phone screens; on a very short screen the
+ * page scrolls instead of clipping.
  */
 import { Image } from "astro:assets";
 
 import ButtonLink from "@/components/ButtonLink.astro";
-import Icon, { type IconName } from "@/components/Icon.astro";
+import Icon from "@/components/Icon.astro";
 import mascot from "@/assets/brand/mascot.svg";
-import { type LinkKey, linkTo, site } from "@/config/site";
+import { linkTo, site } from "@/config/site";
 
-const items: { key: LinkKey; label: string; icon: IconName }[] = [
-  { key: "github", label: "GitHub", icon: "github" },
-  { key: "discord", label: "Discord", icon: "discord" },
-  { key: "docs", label: "Docs", icon: "book-open" },
-];
-
-const secondary = items.flatMap((item) => {
-  const href = linkTo(item.key);
-
-  return href ? [{ ...item, href }] : [];
-});
-
+const repository = linkTo("repository");
+/** The repository as GitHub names it, `owner/repository`. */
+const repositoryName = repository && new URL(repository).pathname.slice(1);
 const introduction = linkTo("introduction");
 const quickstart = linkTo("quickstart");
 ---
@@ -71,21 +63,45 @@ const quickstart = linkTo("quickstart");
     </div>
   )}
 
-  {secondary.length > 0 && (
-    <nav aria-label="Community and docs" class="mt-[clamp(1rem,3.5dvh,2.5rem)]">
-      <ul class="flex flex-wrap justify-center gap-1 text-sm">
-        {secondary.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              class="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&_svg]:size-3.5"
-            >
-              <Icon name={link.icon} />
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+  {repository && (
+    <div class="mt-[clamp(1.25rem,4dvh,2.75rem)] flex flex-col items-center gap-2.5 text-sm">
+      <p class="text-xs font-medium text-balance text-muted-foreground">
+        Help others find {site.name} with a star on GitHub
+      </p>
+      <div class="relative">
+        <a
+          href={repository}
+          aria-label={`Star ${repositoryName} on GitHub`}
+          class="star-button group flex h-9 items-stretch rounded-lg border border-border bg-background font-medium shadow-sm transition-colors hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none [&_svg]:size-4"
+        >
+          <span class="flex items-center rounded-s-[7px] border-e border-border bg-accent px-2.5">
+            <Icon name="github" />
+          </span>
+          <span class="flex items-center gap-1.5 px-3">
+            <span class="star-button-star relative flex">
+              <Icon
+                name="star"
+                class="text-muted-foreground transition-colors group-hover:fill-(--star) group-hover:text-(--star)"
+              />
+            </span>
+            {repositoryName}
+          </span>
+        </a>
+        <svg
+          viewBox="0 0 36 46"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.25"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+          class="star-arrow pointer-events-none absolute -top-5 left-full h-[46px] w-9"
+        >
+          <path pathLength="1" d="M30 4C37 20 28 37 6 38" />
+          <path pathLength="1" d="M13 31L6 38L14 44" />
+        </svg>
+      </div>
+    </div>
   )}
 </section>
