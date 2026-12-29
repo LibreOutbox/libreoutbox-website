@@ -39,6 +39,8 @@ export const links = {
   introduction: `${docsUrl}/introduction/`,
   quickstart: `${docsUrl}/quickstart/`,
   github,
+  /** The server repository, where visitors can star the project (an organisation cannot be starred). */
+  repository: `${github}/libreoutbox`,
   /** The licence of the LibreOutbox server, linked from the footer. */
   licence: `${github}/libreoutbox/blob/main/LICENSE`,
   discord: "https://discord.gg/GAKrpYvFgD",
